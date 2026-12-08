@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水印工坊 · 本地加水印</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 17.5 12 3l8 14.5"/>
+        <path d="M7 13h10"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>水印工坊</h1>
+      <p>PDF 和图片加水印，全部在本机完成，文件不会上传</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M12 3 4 6.5v5c0 4.5 3.2 8.3 8 9.5 4.8-1.2 8-5 8-9.5v-5L12 3Z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      离线可用
+    </span>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- 1. 文件 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2><i>1</i>选择文件</h2>
+      <button id="clearBtn" class="ghost-btn">清空</button>
+    </div>
+
+    <div id="dropzone" class="dropzone" tabindex="0">
+      <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 16V4"/><path d="m7 9 5-5 5 5"/>
+        <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+      </svg>
+      <p class="dz-title">拖文件到这里</p>
+      <p class="dz-sub">或点击选择 · 支持 PDF / JPG / PNG / WebP</p>
+      <input type="file" id="fileInput" multiple accept=".pdf,application/pdf,image/*" hidden>
+    </div>
+
+    <p id="emptyTip" class="empty-tip">还没有添加文件</p>
+    <ul id="fileList" class="file-list"></ul>
+  </section>
+
+  <!-- 2. 设置 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2><i>2</i>设置水印</h2>
+    </div>
+
+    <div class="segmented" id="typeSwitch">
+      <button data-type="text" class="active">文字水印</button>
+      <button data-type="image">图片水印</button>
+    </div>
+
+    <div id="textOpts" class="opt-group">
+      <label class="field">
+        <span class="field-label">水印文字</span>
+        <input type="text" id="wmText" class="text-input" value="内部资料 请勿外传" maxlength="60">
+      </label>
+      <div class="chips" id="presetChips">
+        <button data-text="内部资料 请勿外传">内部资料</button>
+        <button data-text="机密 CONFIDENTIAL">机密</button>
+        <button data-text="样品 SAMPLE">样品</button>
+        <button data-text="草稿 DRAFT">草稿</button>
+      </div>
+      <label class="field">
+        <span class="field-label">字号 <em id="fontSizeVal">32</em></span>
+        <input type="range" id="fontSize" min="10" max="120" step="1" value="32">
+      </label>
+      <label class="field inline">
+        <span class="field-label">颜色</span>
+        <span class="color-wrap"><input type="color" id="colorInput" value="#8a8a8a"></span>
+      </label>
+    </div>
+
+    <div id="imageOpts" class="opt-group" hidden>
+      <label class="field file-pick">
+        <input type="file" id="wmFile" accept="image/*">
+        <span class="file-pick-btn">选择水印图片</span>
+        <em id="wmFileName">未选择（建议用透明底 PNG）</em>
+      </label>
+      <label class="field">
+        <span class="field-label">大小 <em id="imgScaleVal">30%</em></span>
+        <input type="range" id="imgScale" min="5" max="100" step="1" value="30">
+      </label>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field">
+      <span class="field-label">透明度 <em id="opacityVal">20%</em></span>
+      <input type="range" id="opacity" min="2" max="100" step="1" value="20">
+    </label>
+
+    <label class="field">
+      <span class="field-label">旋转 <em id="angleVal">30°</em></span>
+      <input type="range" id="angle" min="-90" max="90" step="1" value="30">
+    </label>
+
+    <label class="field row-switch">
+      <span class="field-label">整页平铺</span>
+      <span class="switch"><input type="checkbox" id="tileToggle" checked><i></i></span>
+    </label>
+
+    <label class="field" id="gapField">
+      <span class="field-label">平铺间距 <em id="gapVal">60</em></span>
+      <input type="range" id="gap" min="0" max="300" step="2" value="60">
+    </label>
+
+    <div class="field" id="posField" hidden>
+      <span class="field-label">位置</span>
+      <div class="grid9" id="positionGrid">
+        <button data-pos="tl"></button><button data-pos="tc"></button><button data-pos="tr"></button>
+        <button data-pos="ml"></button><button data-pos="mc" class="active"></button><button data-pos="mr"></button>
+        <button data-pos="bl"></button><button data-pos="bc"></button><button data-pos="br"></button>
+      </div>
+    </div>
+
+    <div class="save-block">
+      <span class="field-label">保存位置</span>
+      <div class="dir-row">
+        <button id="pickDirBtn" class="dir-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2h7A1.5 1.5 0 0 1 19 9.5v8A1.5 1.5 0 0 1 17.5 19h-13A1.5 1.5 0 0 1 3 17.5v-10Z"/>
+          </svg>
+          <span id="dirLabel">浏览器下载文件夹</span>
+        </button>
+        <button id="resetDirBtn" class="dir-reset" type="button" title="恢复默认" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p id="dirTip" class="dir-tip" hidden></p>
+    </div>
+
+    <div class="actions">
+      <button id="runBtn" class="primary-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>
+        </svg>
+        <span id="runBtnText">生成并下载</span>
+      </button>
+      <div id="progress" class="progress" hidden>
+        <div class="progress-bar"><i id="progressFill"></i></div>
+        <p id="progressText">准备中…</p>
+      </div>
+      <p id="resultTip" class="result-tip" hidden></p>
+    </div>
+  </section>
+
+  <!-- 3. 预览 -->
+  <section class="panel preview-panel">
+    <div class="panel-head">
+      <h2><i>3</i>效果预览</h2>
+      <span id="previewMeta" class="meta"></span>
+    </div>
+    <div class="preview-stage">
+      <canvas id="previewCanvas"></canvas>
+      <div class="preview-empty" id="previewEmpty">添加文件后这里显示水印效果</div>
+    </div>
+    <p class="hint" id="previewHint">预览用真实内容（图片原图 / PDF 第 1 页）叠加水印，与导出结果一致。</p>
+  </section>
+
+</main>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
